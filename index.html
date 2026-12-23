@@ -11,7 +11,7 @@
 const $=s=>document.querySelector(s), chat=$('#chat');let history=[];
 $('#endpoint').value=localStorage.aiEndpoint||'';$('#key').value=localStorage.aiKey||'';
 function bubble(role,txt){$('#empty')?.remove();let d=document.createElement('div');d.className='bubble '+role;d.textContent=txt;chat.append(d);chat.scrollTop=chat.scrollHeight;return d}
-function config(){return {url:$('#endpoint').value.trim().replace(/\\/$/,''),key:$('#key').value.trim()}}
+function config(){return {url:$('#endpoint').value.trim().replace(/\/$/,''),key:$('#key').value.trim()}}
 async function call(path,body){let c=config();if(!c.url||!c.key)throw Error('Open Connection settings and enter your tunnel URL and access key.');let r=await fetch(c.url+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-API-Key':c.key},body:body?JSON.stringify(body):undefined});let data=await r.json();if(!r.ok)throw Error(data.error||'Server error '+r.status);return data}
 $('#save').onclick=async()=>{localStorage.aiEndpoint=$('#endpoint').value.trim();localStorage.aiKey=$('#key').value.trim();try{await call('/health');$('#status').textContent='Laptop connected';$('#status').style.color='#a7f3d0'}catch(e){$('#status').textContent='Connection failed';alert(e.message)}};
 $('#form').onsubmit=async e=>{e.preventDefault();let t=$('#prompt').value.trim();if(!t)return;$('#prompt').value='';history.push({role:'user',content:t});bubble('user',t);let b=bubble('ai','Thinking…');$('#send').disabled=true;try{let d=await call('/chat',{messages:history});b.textContent=d.answer;history.push({role:'assistant',content:d.answer})}catch(err){b.textContent='Could not get a response.';alert(err.message);history.pop()}finally{$('#send').disabled=false}};
